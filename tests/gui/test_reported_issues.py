@@ -40,6 +40,9 @@ def wheel(widget, steps=-1):
 def panels(window, name):
     if name == "units":
         return [window.views["units"].convert_panel]
+    if name == "production":  # by name: the screen has more calculators than it had
+        view = window.views[name]
+        return [view.batches, view.time, view.capacity]
     return window.views[name].findChildren(CalculatorPanel)
 
 
@@ -276,12 +279,11 @@ class TestPlainMessages:
 
 # ------------------------------------------------------------------ identity and start-up
 class TestIdentityAndStartUp:
-    def test_the_application_is_called_atica_with_a_descriptive_footer(self, window):
+    def test_the_application_is_called_atica_without_a_footer(self, window):
         assert window.windowTitle() == "ATICA"
         assert window.title_bar.findChild(QLabel, "titleBarTitle").text() == "ATICA"
-        assert window.footer.text() == "ATICA - Manufacturing Calculations"
-        window.show()
-        assert window.footer.isVisible() and window.footer.geometry().bottom() <= window.height()
+        shown = [w.text() for w in window.findChildren(QLabel)]
+        assert not any("ATICA - Manufacturing Calculations" in t or "atica-manufacturing" in t for t in shown)
 
     def test_company_name_in_the_sidebar_is_dark_chocolate(self, window):
         label = window.sidebar.findChild(QLabel, "sidebarCompany")

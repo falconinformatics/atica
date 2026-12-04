@@ -62,6 +62,7 @@ class Theme:
     success: str
     success_bg: str
     success_border: str
+    link: str  # hyperlinks on white cards, independent of the operating system palette
 
 
 LIGHT = Theme(
@@ -91,6 +92,7 @@ LIGHT = Theme(
     success="#1E6B3A",
     success_bg="#E4F1E8",
     success_border="#A8D0B4",
+    link="#0B4F9C",
 )
 
 #: Falcon Informatics brand colours (from its logo) for the two words of the copyright line.
@@ -155,10 +157,6 @@ QPushButton#navButton:focus {{ outline: none; border: 2px solid {ink}; }}
 QPushButton#navButton[compact="true"] {{ text-align: center; padding: 10px 0; }}
 QPushButton#navButton[short="true"] {{ padding-top: 4px; padding-bottom: 4px; }}
 
-QLabel#appFooter {{
-    background: {layer}; color: {ink_secondary}; border-top: 1px solid {border}; font-size: 12px; padding: 4px 8px;
-}}
-
 /* ---------- typography ---------- */
 QWidget#pageHeader {{ background: transparent; min-height: 30px; max-height: 30px; }}
 QLabel#pageHeaderIcon {{ background: transparent; }}
@@ -171,6 +169,8 @@ QLabel#formula {{ color: {formula}; }}
 QLabel#fieldLabel {{ color: {ink}; font-weight: 500; }}
 QLabel#unitSuffix {{ color: {ink_secondary}; }}
 QLabel#value {{ color: {ink}; font-weight: 500; }}
+QLabel#aboutText {{ color: {ink}; }}
+QLabel#unitHint {{ color: {ink_secondary}; font-size: 12px; }}
 
 /* ---------- surfaces ---------- */
 QFrame#card {{ background: {surface}; border: 1px solid {border}; border-radius: 0; }}

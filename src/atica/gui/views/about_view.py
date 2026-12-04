@@ -19,11 +19,12 @@ from .. import branding as B
 from ..components import Card, label
 from ..components.brand import BrandBlock
 from ..services import AppState
+from ..styles import CURRENT
 from .base import ToolView
 
 
 def _link(text: str, url: str) -> QLabel:
-    lab = QLabel('<a href="%s">%s</a>' % (url, text))
+    lab = QLabel('<a href="%s" style="color:%s">%s</a>' % (url, CURRENT.link, text))
     lab.setTextFormat(Qt.TextFormat.RichText)
     lab.setOpenExternalLinks(True)
     lab.setTextInteractionFlags(
@@ -33,7 +34,7 @@ def _link(text: str, url: str) -> QLabel:
 
 
 def _facts(rows: Sequence[Tuple[str, QWidget]]) -> QGridLayout:
-    """Two aligned columns: muted captions, then their values (both left-aligned)."""
+    """Two aligned columns: captions, then their values (both left-aligned)."""
     grid = QGridLayout()
     grid.setContentsMargins(0, 0, 0, 0)
     grid.setHorizontalSpacing(28)
@@ -41,7 +42,7 @@ def _facts(rows: Sequence[Tuple[str, QWidget]]) -> QGridLayout:
     grid.setColumnMinimumWidth(0, 96)
     grid.setColumnStretch(1, 1)
     for row, (name, widget) in enumerate(rows):
-        grid.addWidget(label(name, "muted"), row, 0, Qt.AlignmentFlag.AlignTop)
+        grid.addWidget(label(name, "aboutText"), row, 0, Qt.AlignmentFlag.AlignTop)
         grid.addWidget(widget, row, 1, Qt.AlignmentFlag.AlignTop)
     return grid
 
@@ -99,7 +100,7 @@ class AboutView(ToolView):
         facts = QVBoxLayout()
         facts.setSpacing(12)
         facts.addWidget(label(B.PRODUCT_NAME + " " + B.VERSION, "cardTitle"))
-        facts.addWidget(label(B.PRODUCT_DESCRIPTION, "muted", wrap=True))
+        facts.addWidget(label(B.PRODUCT_DESCRIPTION, "aboutText", wrap=True))
         facts.addWidget(_divider())
         facts.addLayout(
             _facts(
@@ -157,7 +158,7 @@ class AboutView(ToolView):
             label(
                 "ATICA is free software released under the GNU General Public License v3.0 (GPL-3.0); see the "
                 "LICENSE file.",
-                "muted",
+                "aboutText",
                 wrap=True,
             )
         )

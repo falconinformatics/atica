@@ -141,6 +141,19 @@ The shared, **read-only** registry holding the standard units.
 
 Use ``UnitRegistry()`` for your own writable registry with custom units.
 
+### `describe_unit(name: 'str', *, notation: 'Optional[Mapping[str, str]]' = None, registry: 'Optional[UnitRegistry]' = None) -> 'str'`
+
+One line saying what one ``name`` equals, for display next to a unit selector.
+
+The figures come from the registry. Temperature scales are written as formulas, custom units as
+their own definition, and a unit with no valid relation says so.
+
+:param notation: optional display spellings, ``{symbol: shown}``.
+:raises UnknownUnitError: the unit is not defined.
+
+>>> describe_unit("kg")
+'1 kg = 1,000 g'
+
 ### `get_unit(name: 'str', *, registry: 'Optional[UnitRegistry]' = None) -> 'Unit'`
 
 Look up a unit by symbol or alias.
@@ -481,6 +494,15 @@ Result of :func:`production_time`: ``total_time = setup_time + run_time`` in ``u
 
 Fields: `total_time`, `unit`, `run_time`, `setup_time`, `quantity`, `rate`, `rate_per`, `efficiency_percent`, `effective_rate`, `formula`, `assumptions`, `warnings`
 
+### class `ResourceCapacity(quantity: 'Decimal', exact_quantity: 'Decimal', per_resource_quantity: 'Decimal', resources: 'Decimal', available_time: 'Decimal', productive_time: 'Decimal', time_unit: 'str', efficiency_percent: 'Decimal', formula: 'str', assumptions: 'Tuple[str, ...]', rounding: 'Rounding' = <Rounding.NONE: 'none'>, places: 'int' = 0, warnings: 'Tuple[str, ...]' = ()) -> None`
+
+Result of :func:`machine_capacity` and :func:`manpower_capacity`.
+
+``quantity`` is ``resources x per_resource_quantity``; ``exact_quantity`` is the same before rounding.
+``productive_time`` is the time of **one** machine or worker, in ``time_unit``.
+
+Fields: `quantity`, `exact_quantity`, `per_resource_quantity`, `resources`, `available_time`, `productive_time`, `time_unit`, `efficiency_percent`, `formula`, `assumptions`, `rounding`, `places`, `warnings`
+
 ### `calculate_batch_capacity(available_time: 'Any', time_per_batch: 'Any', *, time_unit: 'str' = 'h', batch_size: 'Any' = None, registry: 'Optional[UnitRegistry]' = None) -> 'BatchCapacity'`
 
 Number of complete batches that fit into ``available_time``.
@@ -532,6 +554,36 @@ Order of rules: (1) a **zero** request stays zero; (2) raise to ``minimum`` run 
 
 >>> str(constrain_production_quantity(950, minimum=500, multiple=100).quantity)
 '1000'
+
+### `machine_capacity(machines: 'Any', rate: 'Any', available_time: 'Any', *, per: 'str' = 'h', time_unit: 'str' = 'h', efficiency_percent: 'Any' = 100, setup_time: 'Any' = 0, rounding: 'Any' = <Rounding.NONE: 'none'>, places: 'int' = 0, registry: 'Optional[UnitRegistry]' = None) -> 'ResourceCapacity'`
+
+Units that ``machines`` identical machines can produce in ``available_time``.
+
+``quantity = machines x round(rate x efficiency/100 x max(available_time - setup_time, 0))``
+
+:param machines: whole number of machines (``>= 1``).
+:param rate: units one machine makes per ``per`` at 100 % efficiency (``> 0``).
+:param available_time: time each machine is available, in ``time_unit`` or ``(number, unit)``.
+:param setup_time: setup lost by **each** machine, in ``time_unit`` or ``(number, unit)``.
+
+>>> str(machine_capacity(4, 250, 8, efficiency_percent=90, rounding="floor").quantity)
+'7200'
+
+### `manpower_capacity(workers: 'Any', time_per_unit: 'Any', available_time: 'Any', *, time_unit: 'str' = 'h', efficiency_percent: 'Any' = 100, non_productive_time: 'Any' = 0, rounding: 'Any' = <Rounding.NONE: 'none'>, places: 'int' = 0, registry: 'Optional[UnitRegistry]' = None) -> 'ResourceCapacity'`
+
+Units that ``workers`` can complete in ``available_time``, from a standard time per unit.
+
+``quantity = workers x round(max(available_time - non_productive_time, 0) x efficiency/100 / time_per_unit)``
+
+:param workers: whole number of workers (``>= 1``).
+:param time_per_unit: standard labour time for one unit at 100 % efficiency (``> 0``), in
+    ``time_unit`` or ``(number, unit)``.
+:param available_time: working time of each worker, in ``time_unit`` or ``(number, unit)``.
+:param non_productive_time: breaks, meetings and so on lost by **each** worker.
+
+>>> r = manpower_capacity(5, (12, "min"), 8, non_productive_time=1, rounding="floor")
+>>> str(r.quantity)
+'175'
 
 ### `production_capacity(rate: 'Any', available_time: 'Any', *, per: 'str' = 'h', time_unit: 'str' = 'h', efficiency_percent: 'Any' = 100, setup_time: 'Any' = 0, rounding: 'Any' = <Rounding.NONE: 'none'>, places: 'int' = 0, registry: 'Optional[UnitRegistry]' = None) -> 'CapacityResult'`
 

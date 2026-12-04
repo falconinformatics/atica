@@ -17,7 +17,7 @@ _PAGE_ICONS = {
     "Unit Converter": "units",
     "Packaging Calculations": "packaging",
     "Materials and BOM": "materials",
-    "Production Calculations": "production",
+    "Operations & Planning": "production",
     "Quality and Yield": "quality",
     "Purchasing Calculations": "purchasing",
     "Data Tools": "data",

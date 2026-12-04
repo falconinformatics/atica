@@ -32,6 +32,10 @@ COMPACT_WIDTH = 64
 SHORT_BELOW = 660
 
 
+def _button_text(title: str) -> str:
+    return "  " + title.replace("&", "&&")  # a single & would become a keyboard mnemonic
+
+
 class Sidebar(QFrame):
     """Emits :attr:`selected` with the index of the chosen section."""
 
@@ -59,7 +63,7 @@ class Sidebar(QFrame):
         self._buttons: List[QPushButton] = []
         self._icon_names: List[str] = []
         for index, (_key, title, icon_name) in enumerate(sections):
-            button = QPushButton("  " + title)
+            button = QPushButton(_button_text(title))
             button.setObjectName("navButton")
             button.setCheckable(True)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -97,7 +101,7 @@ class Sidebar(QFrame):
         self._compact = compact
         self.setFixedWidth(COMPACT_WIDTH if compact else EXPANDED_WIDTH)
         for button, title in zip(self._buttons, self._titles):
-            button.setText("" if compact else "  " + title)
+            button.setText("" if compact else _button_text(title))
         self._footer.setVisible(not compact)
         self._apply_density()
 

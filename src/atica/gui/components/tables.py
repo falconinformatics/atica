@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional, Sequence
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
@@ -56,8 +56,9 @@ class TableEditor(QWidget):
         self._table.setMinimumHeight(min_height)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.AllEditTriggers)
         header = self._table.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        header.setStretchLastSection(True)
+        header.setStyleSheet("QHeaderView::section { padding: 7px 4px; }")  # room for five columns
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        self._table.viewport().installEventFilter(self)  # refit the columns whenever the width changes
         self._table.itemChanged.connect(lambda _i: self.changed.emit())
 
         add = QPushButton(" Add row")
@@ -76,6 +77,47 @@ class TableEditor(QWidget):
         layout.setSpacing(8)
         layout.addWidget(self._table)
         layout.addLayout(bar)
+
+    # ------------------------------------------------------------------- columns
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+            self._fit_columns()
+        return False
+
+    def _fit_columns(self) -> None:
+        """Share the width equally, but never make a column narrower than its header or unit list.
+
+        When they do not all fit, the table scrolls sideways instead of cutting the text off.
+        """
+        table = self._table
+        header = table.horizontalHeader()
+        header.ensurePolished()  # the widths must include the stylesheet's font and padding
+        needed = []
+        for col in range(table.columnCount()):
+            width = header.sectionSizeHint(col)
+            for row in range(table.rowCount()):
+                widget = table.cellWidget(row, col)
+                if widget is not None:
+                    widget.ensurePolished()
+                    width = max(width, widget.sizeHint().width())
+            needed.append(width)
+        # columns wider than an equal share keep their width; the others split what is left
+        free = table.viewport().width()
+        open_columns = list(range(len(needed)))
+        widths = list(needed)
+        while open_columns:
+            share = free // len(open_columns)
+            wide = [c for c in open_columns if needed[c] > share]
+            if not wide:
+                for c in open_columns:
+                    widths[c] = share
+                widths[open_columns[-1]] += free - share * len(open_columns)
+                break
+            for c in wide:
+                free = max(free - needed[c], 0)
+                open_columns.remove(c)
+        for col, width in enumerate(widths):
+            table.setColumnWidth(col, width)
 
     # ------------------------------------------------------------------ editing
     def add_row(self, cells: Optional[Sequence[str]] = None) -> int:
@@ -97,6 +139,7 @@ class TableEditor(QWidget):
                     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self._table.setItem(row, col, item)
         self._table.setCurrentCell(row, 0)
+        self._fit_columns()
         self.changed.emit()
         return row
 

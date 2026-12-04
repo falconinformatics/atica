@@ -9,7 +9,7 @@ atica-gui          # or: python -m atica
 
 ## Behaviour worth knowing
 
-* **Start-up.** The window opens maximized (not full screen). It is titled ATICA; the footer reads "ATICA - Manufacturing Calculations".
+* **Start-up.** The window opens maximized (not full screen). It is titled ATICA.
 * **Drop-down lists.** The mouse wheel scrolls the page. It changes a drop-down only while its list is open.
 * **Messages and results.** An error disappears when you edit a field it is about. A result is cleared as soon as an input, the BOM, the packaging hierarchy, a custom unit or a display setting that it used changes.
 * **BOM import.** All invalid rows and columns are reported at once and nothing is imported.
@@ -22,7 +22,7 @@ atica-gui          # or: python -m atica
 | Unit Converter | `atica.units.convert`, `UnitRegistry.register_unit` (custom units tab) |
 | Packaging Calculations | `atica.packaging.Product`, `breakdown`, `decompose` |
 | Materials and BOM | `atica.materials.calculate_bom_requirements`, `calculate_producible_quantity` |
-| Production Calculations | `calculate_batches`, `calculate_batch_materials`, `production_time`, `production_capacity`, `calculate_batch_capacity`, `constrain_production_quantity` |
+| Operations & Planning | `calculate_batches`, `calculate_batch_materials`, `production_time`, `production_capacity`, `machine_capacity`, `manpower_capacity`, `calculate_batch_capacity`, `constrain_production_quantity` |
 | Quality and Yield | `calculate_required_input`, `calculate_expected_output`, `calculate_scrap_quantity`, `calculate_scrap_percentage`, `calculate_yield`, `calculate_rework`, `calculate_wastage`, `calculate_material_recovery` |
 | Purchasing Calculations | `atica.purchasing.calculate_purchase_quantity` |
 | Data Tools | `atica.integrations` - convert a CSV/Excel file, import a BOM, export converted/problem rows |

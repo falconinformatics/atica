@@ -1,4 +1,4 @@
-"""Production Calculations screen."""
+"""Operations & Planning screen."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ _TIME = ("time",)
 class ProductionView(ToolView):
     def __init__(self, state: AppState, parent: Optional[QWidget] = None) -> None:
         super().__init__(
-            "Production Calculations",
-            "Batches, production time and capacity. These are straight calculations - nothing is scheduled and no machines are modelled.",
+            "Operations & Planning",
+            "Batches, production time, and machine and manpower capacity. These are straight calculations - nothing is scheduled.",
             state,
             parent,
         )
@@ -96,6 +96,48 @@ class ProductionView(ToolView):
             tool="Production",
             description="How many units fit into the available time (the inverse of production time).",
         )
+        self.machines = CalculatorPanel(
+            "Machine capacity",
+            [
+                Field("machines", "Number of machines", "number", "", placeholder="whole number"),
+                Field("rate", "Production rate per machine", "number", "", placeholder="units at 100 %"),
+                Field("per", "Rate is per", "unit", "h", unit_kinds=_TIME),
+                Field("available_time", "Available time per machine", "number", ""),
+                Field("time_unit", "Available and setup time unit", "unit", "h", unit_kinds=_TIME),
+                Field("efficiency_percent", "Efficiency %", "number", "", suffix="%"),
+                Field("setup_time", "Setup time per machine (optional)", "number", "", placeholder="none"),
+                Field("rounding", "Rounding", "choice", "floor", options=rounding_fields()[0].options),
+                Field("places", "Decimal places", "number", "0"),
+            ],
+            lambda v: production_calc.machine_capacity(v, self.state),
+            state,
+            tool="Production",
+            description="Output of identical machines running in parallel. Rounding applies to each machine.",
+        )
+        self.manpower = CalculatorPanel(
+            "Manpower capacity",
+            [
+                Field("workers", "Number of workers", "number", "", placeholder="whole number"),
+                Field("time_per_unit", "Standard time per unit", "number", "", placeholder="at 100 %"),
+                Field("standard_unit", "Standard time unit", "unit", "min", unit_kinds=_TIME),
+                Field("available_time", "Available time per worker", "number", ""),
+                Field("time_unit", "Available and lost time unit", "unit", "h", unit_kinds=_TIME),
+                Field("efficiency_percent", "Efficiency %", "number", "", suffix="%"),
+                Field(
+                    "non_productive_time",
+                    "Non-productive time per worker (optional)",
+                    "number",
+                    "",
+                    placeholder="breaks, meetings",
+                ),
+                Field("rounding", "Rounding", "choice", "floor", options=rounding_fields()[0].options),
+                Field("places", "Decimal places", "number", "0"),
+            ],
+            lambda v: production_calc.manpower_capacity(v, self.state),
+            state,
+            tool="Production",
+            description="Units a team can complete from a standard time per unit. Rounding applies to each worker.",
+        )
         self.batch_capacity = CalculatorPanel(
             "Batch capacity",
             [
@@ -144,10 +186,20 @@ class ProductionView(ToolView):
         self.add_tab("Batches", self.batches)
         self.add_tab("Time", self.time)
         self.add_tab("Capacity", self.capacity)
+        self.add_tab("Machine capacity", self.machines)
+        self.add_tab("Manpower capacity", self.manpower)
         self.add_tab("Batch capacity", self.batch_capacity)
         self.add_tab("Quantity constraints", self.constraints)
         state.on_change(self._on_state)
 
     def _on_state(self) -> None:
-        for panel in (self.batches, self.time, self.capacity, self.batch_capacity, self.constraints):
+        for panel in (
+            self.batches,
+            self.time,
+            self.capacity,
+            self.machines,
+            self.manpower,
+            self.batch_capacity,
+            self.constraints,
+        ):
             panel.form.refresh_units()

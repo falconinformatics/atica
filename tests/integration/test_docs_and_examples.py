@@ -90,6 +90,7 @@ DOCTEST_MODULES = [
     "atica.production",
     "atica.production.batches",
     "atica.production.time",
+    "atica.production.resources",
     "atica.production.capacity",
     "atica.quality",
     "atica.quality.scrap",

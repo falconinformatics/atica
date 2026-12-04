@@ -1,3 +1,5 @@
+![ATICA - Manufacturing Calculation & Engineering Toolkit](https://raw.githubusercontent.com/falconinformatics/atica/main/docs/assets/atica_banner.jpg)
+
 # ATICA
 
 **Manufacturing calculations for Python - and a desktop app on top of them.**
@@ -79,7 +81,7 @@ pip install atica
 atica-gui
 ```
 
-(`python -m atica` does the same.) Ten sections: Dashboard, Unit Converter, Packaging, Materials and BOM, Production, Quality and Yield, Purchasing, Data Tools, Settings, About. A light, flat, engineering-style interface that adapts to laptop screens and Windows display scaling. Every screen calls the public functions listed in this README - the GUI contains no formulas of its own. See [docs/gui.md](https://github.com/falconinformatics/atica/blob/main/docs/gui.md).
+(`python -m atica` does the same.) Ten sections: Dashboard, Unit Converter, Packaging, Materials and BOM, Operations & Planning, Quality and Yield, Purchasing, Data Tools, Settings, About. A light, flat, engineering-style interface that adapts to laptop screens and Windows display scaling. Every screen calls the public functions listed in this README - the GUI contains no formulas of its own. See [docs/gui.md](https://github.com/falconinformatics/atica/blob/main/docs/gui.md).
 
 ## Calculation domains
 
@@ -88,7 +90,7 @@ atica-gui
 | Units | `atica.units` | 17 categories, exact factors, temperature offsets, custom units & registries, incompatible conversions rejected |
 | Packaging | `atica.packaging` | multi-level hierarchies, full packages, remainders, minimum whole packages, immutable products |
 | Materials / BOM | `atica.materials` | multi-material BOMs, scrap & wastage allowances, unit conversion, capacity from stock |
-| Production | `atica.production` | batches (full vs required), batch materials, time, capacity, quantity constraints |
+| Production | `atica.production` | batches (full vs required), batch materials, time, capacity (including machines and manpower), quantity constraints |
 | Quality | `atica.quality` | first-pass vs final yield, scrap, rework, recovery, wastage - denominators stated |
 | Purchasing | `atica.purchasing` | stock deduction, MOQ, order multiples, purchase-unit conversion, surplus |
 | Integrations | `atica.integrations` | CSV (stdlib) and Excel (optional) conversion and BOM import |

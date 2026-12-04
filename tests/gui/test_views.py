@@ -21,7 +21,7 @@ class TestWindowStructure:
             "Unit Converter",
             "Packaging Calculations",
             "Materials and BOM",
-            "Production Calculations",
+            "Operations & Planning",
             "Quality and Yield",
             "Purchasing Calculations",
             "Data Tools",
@@ -72,7 +72,12 @@ class TestWindowStructure:
 class TestEveryScreenWorks:
     def test_default_examples_calculate(self, window):
         """Every calculator on every screen has working defaults (except the ones that need user input)."""
-        needs_input = {"Define a custom unit", "Production capacity from stock"}
+        needs_input = {
+            "Define a custom unit",
+            "Production capacity from stock",
+            "Machine capacity",  # deliberately blank: no assumed business values
+            "Manpower capacity",
+        }
         ran = 0
         for panel in panels_of(window):
             card_title = [t.text() for t in panel.findChildren(QLabel, "cardTitle") if t.text() != "Result"][

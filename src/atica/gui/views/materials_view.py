@@ -33,10 +33,10 @@ class MaterialsView(ToolView):
         )
         state.bom_rows = [list(r) for r in _EXAMPLE_BOM]
         self.bom = TableEditor(
-            ["Material", "Qty per unit", "Unit", "Wastage %", "Name (optional)"],
+            ["Material", "Qty per\nunit", "Unit", "Wastage\n%", "Name\n(optional)"],
             state,
             unit_columns={2: _MATERIAL_KINDS},
-            min_height=170,
+            min_height=200,
         )
         self.bom.set_rows(state.bom_rows)
         self.bom.changed.connect(self._bom_edited)

@@ -2,6 +2,16 @@
 
 All notable changes to ATICA. The library and the desktop application share one version.
 
+## 0.5.1 - 2026-12-04
+
+* The "Production Calculations" screen is now **Operations & Planning**, with new **Machine capacity** and **Manpower capacity** calculations (`atica.production.machine_capacity`, `manpower_capacity`).
+* Unit selectors show what the selected unit equals, including custom units and temperature scales (`atica.units.describe_unit`).
+* Unit Converter: **Swap units** sits directly below *From* and *To*.
+* About: company and product text uses full-contrast colours that do not depend on the Windows theme.
+* The main window no longer has a footer line.
+* The README shows the ATICA banner.
+* Table column headers on Materials and BOM and Packaging are no longer cut off.
+
 ## 0.5.0 - 2026-11-27
 
 First release: the calculation library **and** the desktop application in one `pip install atica`.

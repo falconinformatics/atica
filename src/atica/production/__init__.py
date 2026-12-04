@@ -1,4 +1,4 @@
-"""Production calculations (Module 04): batches, constraints, time and capacity.
+"""Production calculations (Module 04): batches, constraints, time, capacity, machines and manpower.
 
 >>> from atica.production import calculate_batches
 >>> plan = calculate_batches(250, 100)
@@ -16,6 +16,7 @@ from .batches import (
     constrain_production_quantity,
 )
 from .capacity import BatchCapacity, calculate_batch_capacity
+from .resources import ResourceCapacity, machine_capacity, manpower_capacity
 from .time import CapacityResult, ProductionTime, production_capacity, production_time
 
 __all__ = [
@@ -26,10 +27,13 @@ __all__ = [
     "CapacityResult",
     "ConstrainedQuantity",
     "ProductionTime",
+    "ResourceCapacity",
     "calculate_batch_capacity",
     "calculate_batch_materials",
     "calculate_batches",
     "constrain_production_quantity",
+    "machine_capacity",
+    "manpower_capacity",
     "production_capacity",
     "production_time",
 ]

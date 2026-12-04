@@ -1,6 +1,6 @@
 # Production - `atica.production`
 
-Straight calculations - **no scheduling, no machine or shift modelling**.
+Straight calculations - **no scheduling or shift modelling**.
 
 ```python
 from atica.production import calculate_batches, production_time
@@ -45,6 +45,16 @@ The inverse: `quantity = rate x efficiency/100 x max(available - setup, 0)`. If 
 ## `calculate_batch_capacity(available_time, time_per_batch, *, time_unit="h", batch_size=None, registry=None) -> BatchCapacity`
 
 Complete batches that fit: `floor(available / time_per_batch)`, `leftover_time`, `next_batch_fraction` and (with `batch_size`) `quantity`. `time_per_batch` must be `> 0`; times may be `(number, unit)` pairs.
+
+## `machine_capacity(machines, rate, available_time, *, per="h", time_unit="h", efficiency_percent=100, setup_time=0, rounding="none", places=0, registry=None) -> ResourceCapacity`
+
+`quantity = machines x round(rate x efficiency/100 x max(available - setup, 0))`. `rate` is per machine; `available_time` and `setup_time` apply to each machine. `machines` is a whole number of at least 1.
+
+## `manpower_capacity(workers, time_per_unit, available_time, *, time_unit="h", efficiency_percent=100, non_productive_time=0, rounding="none", places=0, registry=None) -> ResourceCapacity`
+
+`quantity = workers x round(max(available - non_productive, 0) x efficiency/100 / time_per_unit)`. `time_per_unit` is the standard labour time for one unit at 100 % (`> 0`).
+
+**Assumptions** (both, also in `result.assumptions`): identical resources working independently in parallel; rounding is applied to each machine or worker before multiplying; no bottlenecks, learning curve, breakdowns or shift calendar.
 
 ## Verification
 

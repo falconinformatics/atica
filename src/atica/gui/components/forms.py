@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from atica.units import describe_unit
+
 from ..controllers._common import ROUNDING_CHOICES
 from ..models import Field
 from ..services import AppState
@@ -38,6 +40,10 @@ class UnitCombo(QComboBox):
         self._kinds = tuple(kinds)
         self._compact = compact
         self._notation: Mapping[str, str] = {}
+        #: one line for below the selector, saying what the selected unit equals
+        self.hint = label("", "unitHint", wrap=True)
+        self.hint.setTextFormat(Qt.TextFormat.PlainText)  # a custom unit name is never markup
+        self.currentIndexChanged.connect(self._update_hint)
         self.setMaxVisibleItems(16)
         self.refresh()
 
@@ -71,12 +77,22 @@ class UnitCombo(QComboBox):
                     shown if (self._compact or unit.name == unit.symbol) else "%s  ·  %s" % (shown, unit.name)
                 )
                 self.addItem(text, unit.symbol)
-                self.setItemData(self.count() - 1, unit.name, Qt.ItemDataRole.ToolTipRole)
+                meaning = describe_unit(unit.symbol, notation=self._notation, registry=registry)
+                self.setItemData(
+                    self.count() - 1, "%s\n%s" % (unit.name, meaning), Qt.ItemDataRole.ToolTipRole
+                )
         self.blockSignals(False)
         if current:
             self.set_symbol(current)
         elif self.count():
             self.setCurrentIndex(self._first_selectable())
+        self._update_hint()
+
+    def _update_hint(self) -> None:
+        symbol = self.symbol()
+        registry = self._state.registry
+        known = symbol in registry
+        self.hint.setText(describe_unit(symbol, notation=self._notation, registry=registry) if known else "")
 
     def _first_selectable(self) -> int:
         for i in range(self.count()):
@@ -131,7 +147,7 @@ class FormPanel(QWidget):
         self._fields: Dict[str, Field] = {f.key: f for f in fields}
         self._widgets: Dict[str, QWidget] = {}
         self._containers: Dict[str, QWidget] = {}
-        layout = QVBoxLayout(self)
+        layout = self._layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
         advanced_box = QVBoxLayout()
@@ -202,6 +218,8 @@ class FormPanel(QWidget):
                 box.addLayout(row)
             else:
                 box.addWidget(widget)
+            if isinstance(widget, UnitCombo):
+                box.addWidget(widget.hint)
         changed = (
             widget.textChanged
             if isinstance(widget, QLineEdit)
@@ -222,6 +240,10 @@ class FormPanel(QWidget):
         enabled = combo.currentData() != "none"
         self._widgets["places"].setEnabled(enabled)
         self._containers["places"].setVisible(enabled)
+
+    def insert_after(self, key: str, extra: QWidget) -> None:
+        """Place ``extra`` (not a form field) directly below the field ``key``."""
+        self._layout.insertWidget(self._layout.indexOf(self._containers[key]) + 1, extra)
 
     # -------------------------------------------------------------------- access
     def widget(self, key: str) -> QWidget:

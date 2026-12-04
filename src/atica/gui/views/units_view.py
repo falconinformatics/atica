@@ -89,9 +89,11 @@ class UnitsView(ToolView):
             lambda v: unit_conversion.convert(v, self.state),
             self.state,
             tool="Unit converter",
-            extra_bottom=[swap],
         )
         form = panel.form
+        form.insert_after("to_unit", swap)
+        QWidget.setTabOrder(form.widget("to_unit"), swap)
+        QWidget.setTabOrder(swap, form.widget("rounding"))
         for key in ("from_unit", "to_unit"):
             _use_time_notation(form.widget(key))
 

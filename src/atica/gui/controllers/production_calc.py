@@ -124,6 +124,62 @@ def capacity(values: Mapping[str, Any], state: AppState) -> Outcome:
     )
 
 
+def _resource_outcome(r: Any, title: str, one: str, state: AppState) -> Outcome:
+    return Outcome(
+        title=title,
+        headline="%s units" % fmt(r.quantity, state),
+        rows=[
+            ("Per %s" % one, "%s units" % fmt(r.per_resource_quantity, state)),
+            ("Number of %ss" % one, fmt(r.resources, state)),
+            ("Productive time per %s" % one, _human(r.productive_time, r.time_unit, state)),
+            ("Exact figure", fmt(r.exact_quantity, state)),
+        ],
+        formula=r.formula,
+        assumptions=list(r.assumptions),
+        warnings=list(r.warnings),
+        summary="%s %s(s): %s units" % (fmt(r.resources, state), one, fmt(r.quantity, state)),
+    )
+
+
+def machine_capacity(values: Mapping[str, Any], state: AppState) -> Outcome:
+    unit = val(values, "time_unit") or "h"
+    setup = optional(values, "setup_time")
+    rounding, places = rounding_args(values)
+    with use_precision(state.precision):
+        r = production.machine_capacity(
+            val(values, "machines"),
+            val(values, "rate"),
+            (val(values, "available_time"), unit),
+            per=val(values, "per") or "h",
+            time_unit=unit,
+            efficiency_percent=val(values, "efficiency_percent"),
+            setup_time=(setup, unit) if setup else 0,
+            rounding=rounding,
+            places=places,
+            registry=state.registry,
+        )
+    return _resource_outcome(r, "Machine capacity", "machine", state)
+
+
+def manpower_capacity(values: Mapping[str, Any], state: AppState) -> Outcome:
+    unit = val(values, "time_unit") or "h"
+    lost = optional(values, "non_productive_time")
+    rounding, places = rounding_args(values)
+    with use_precision(state.precision):
+        r = production.manpower_capacity(
+            val(values, "workers"),
+            (val(values, "time_per_unit"), val(values, "standard_unit") or "min"),
+            (val(values, "available_time"), unit),
+            time_unit=unit,
+            efficiency_percent=val(values, "efficiency_percent"),
+            non_productive_time=(lost, unit) if lost else 0,
+            rounding=rounding,
+            places=places,
+            registry=state.registry,
+        )
+    return _resource_outcome(r, "Manpower capacity", "worker", state)
+
+
 def batch_capacity(values: Mapping[str, Any], state: AppState) -> Outcome:
     unit = val(values, "time_unit") or "h"
     with use_precision(state.precision):

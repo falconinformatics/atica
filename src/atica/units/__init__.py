@@ -7,10 +7,11 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional, Tuple
+from typing import Any, Mapping, Optional, Tuple
 
 from ..core.rounding import Rounding
 from .definitions import BASE_UNITS, Unit
+from .equivalence import describe
 from .registry import Conversion, UnitRegistry
 
 _DEFAULT = UnitRegistry().freeze()
@@ -61,6 +62,26 @@ def convert(
     )
 
 
+def describe_unit(
+    name: str,
+    *,
+    notation: Optional[Mapping[str, str]] = None,
+    registry: Optional[UnitRegistry] = None,
+) -> str:
+    """One line saying what one ``name`` equals, for display next to a unit selector.
+
+    The figures come from the registry. Temperature scales are written as formulas, custom units as
+    their own definition, and a unit with no valid relation says so.
+
+    :param notation: optional display spellings, ``{symbol: shown}``.
+    :raises UnknownUnitError: the unit is not defined.
+
+    >>> describe_unit("kg")
+    '1 kg = 1,000 g'
+    """
+    return describe(registry or _DEFAULT, name, notation)
+
+
 def are_compatible(unit_a: str, unit_b: str, *, registry: Optional[UnitRegistry] = None) -> bool:
     """True if the two units can be converted into each other."""
     return (registry or _DEFAULT).are_compatible(unit_a, unit_b)
@@ -91,6 +112,7 @@ __all__ = [
     "are_compatible",
     "convert",
     "default_registry",
+    "describe_unit",
     "get_unit",
     "list_categories",
     "list_units",

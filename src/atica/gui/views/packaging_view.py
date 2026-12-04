@@ -27,10 +27,10 @@ class PackagingView(ToolView):
         )
         self._known_levels: list = []
         self.levels = TableEditor(
-            ["Level (smallest first)", "Contains (of the previous level)"],
+            ["Level\n(smallest first)", "Contains (of the\nprevious level)"],
             state,
             locked_first_cell=(1, "1"),
-            min_height=170,
+            min_height=215,
         )
         self.levels.set_rows(_DEFAULT_LEVELS)
         self.hierarchy = CalculatorPanel(

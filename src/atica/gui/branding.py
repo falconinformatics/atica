@@ -25,14 +25,12 @@ RATIO = 3
 
 # ------------------------------------------------------------------ product metadata
 PRODUCT_NAME = "ATICA"
-#: the descriptive line shown in the footer of the main window
-APP_FOOTER = "ATICA - Manufacturing Calculations"
 PRODUCT_DESCRIPTION = (
     "An integrated toolkit for smarter manufacturing, precision calculations, and industrial workflows."
 )
 VERSION = __version__
 INITIAL_RELEASE = "27 November 2026"
-UPDATED_ON = "27 November 2026"
+UPDATED_ON = "4 December 2026"
 LICENSE_NAME = "GNU General Public License v3.0 (GPL-3.0)"
 AUTHORS = (
     "Zabiullah Khan",

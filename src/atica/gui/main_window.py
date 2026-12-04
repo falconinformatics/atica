@@ -9,7 +9,6 @@ from PySide6.QtGui import QAction, QKeySequence, QMouseEvent
 from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
-    QLabel,
     QMainWindow,
     QStackedWidget,
     QVBoxLayout,
@@ -55,9 +54,9 @@ SECTIONS = [
     ),
     (
         "production",
-        "Production Calculations",
+        "Operations & Planning",
         "production",
-        "Batches, partial batches, production time and capacity.",
+        "Batches, production time, machine capacity and manpower capacity.",
     ),
     (
         "quality",
@@ -130,15 +129,7 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self.sidebar)
-        self.footer = QLabel(branding.APP_FOOTER)
-        self.footer.setObjectName("appFooter")
-        self.footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        page = QVBoxLayout()
-        page.setContentsMargins(0, 0, 0, 0)
-        page.setSpacing(0)
-        page.addWidget(self.stack, 1)
-        page.addWidget(self.footer)
-        layout.addLayout(page, 1)
+        layout.addWidget(self.stack, 1)
 
         self.title_bar = TitleBar()
         self.title_bar.minimize_requested.connect(self.showMinimized)

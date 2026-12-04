@@ -41,6 +41,8 @@ Every formula implemented by ATICA, with its denominator. `s` = scrap fraction (
 | Batch materials | each batch costed like a run; `total = full x per_full_batch + partial_batch` |
 | Time | `run = quantity / (rate x eff/100)`, `total = setup + run` |
 | Capacity | `rate x eff/100 x max(available - setup, 0)` |
+| Machine capacity | `machines x round(rate x eff/100 x max(available - setup, 0))` |
+| Manpower capacity | `workers x round(max(available - non_productive, 0) x eff/100 / time_per_unit)` |
 | Batch capacity | `full = floor(available / time_per_batch)`, `leftover = available - full x time_per_batch` |
 | Constraints | zero stays zero -> `max(q, minimum)` -> snap to multiple -> `<= maximum` |
 

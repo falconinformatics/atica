@@ -77,6 +77,10 @@ reg.register_unit("ream", 500, "sheet")
 print(reg.convert(2, "ream", "sheets"))  # 1000 sheet
 ```
 
+## `describe_unit(name, *, notation=None, registry=None) -> str`
+
+A display line such as `1 kg = 1,000 g`, built from the registry's factors. Temperature scales are shown as formulas, custom units as their definition. The desktop app shows it under every unit selector.
+
 ## Other functions
 
 `are_compatible(a, b, *, registry=None)`, `get_unit(name, *, registry=None)`, `list_units(category=None, *, registry=None)`, `list_categories(*, registry=None)`, `default_registry()`.
